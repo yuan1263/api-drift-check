@@ -1,0 +1,3 @@
+# HTTP and HTML are implemented with the Python standard library.
+# tiktoken is optional: without it the tool still runs, but the local token estimate is marked "未观测".
+tiktoken>=0.7.0

@@ -1,0 +1,528 @@
+{
+  "schema": "apidrift.report.v1",
+  "meta": {
+    "report_id": "adc-20261231-011631-8a13",
+    "tool": "api-drift-check",
+    "tool_version": "0.1.0",
+    "generated_at": "2026-12-31T01:16:31+08:00",
+    "started_at": "2026-12-31T01:16:31+08:00",
+    "duration_ms": 532,
+    "demo": true,
+    "demo_mode": "faulty",
+    "relay_name": "内置模拟接口 · 掺假演示",
+    "host": "127.0.0.1:13973",
+    "base_url": "http://127.0.0.1:13973/v1",
+    "chat_url": "http://127.0.0.1:13973/v1/chat/completions",
+    "model": "demo-gpt-4o",
+    "group": "",
+    "price": "",
+    "api_key_masked": "sk-…only",
+    "settings": {
+      "samples": 3,
+      "timeout_s": 60.0,
+      "encoding": "o200k_base",
+      "compare": false
+    },
+    "client": {
+      "python": "3.12.14",
+      "platform": "Windows-11-10.0.26300-SP0"
+    }
+  },
+  "verdict": {
+    "level": "suspicious",
+    "label": "发现 3 项异常信号",
+    "text": "有检查未通过。先看下方证据，并在不同时间段复测，排除偶发波动后再下结论。",
+    "counts": {
+      "pass": 5,
+      "anomaly": 3,
+      "unsupported": 0,
+      "inconclusive": 0,
+      "info": 1
+    },
+    "anomaly_ids": [
+      "system_prompt",
+      "tool_call",
+      "token_accounting"
+    ]
+  },
+  "checks": [
+    {
+      "id": "basic_chat",
+      "title": "基础对话（非流式）",
+      "category": "协议与连通",
+      "strength": "确定性",
+      "status": "pass",
+      "summary": "HTTP 200，耗时 356 ms，回复：'pong'",
+      "detail": "只要求模型回一个词 pong；收到非空回复，说明基础对话链路可用。",
+      "limitation": "",
+      "sample_ids": [
+        "s01"
+      ],
+      "metrics": {
+        "http_status": 200,
+        "latency_ms": 355.6,
+        "returned_model": "demo-gpt-4o"
+      }
+    },
+    {
+      "id": "stream_chat",
+      "title": "流式对话（SSE）",
+      "category": "协议与连通",
+      "strength": "确定性",
+      "status": "pass",
+      "summary": "收到 SSE 分片，回复：'1 2 3 4 5'；总耗时 89 ms，首字约 15 ms。",
+      "detail": "以 stream=true 发起并按 SSE 解析；解析到 delta.content 才算通过。",
+      "limitation": "",
+      "sample_ids": [
+        "s02"
+      ],
+      "metrics": {
+        "ttft_ms": 14.9,
+        "latency_ms": 89.0,
+        "chunks": 7
+      }
+    },
+    {
+      "id": "instruction_echo",
+      "title": "用户指令复述（对照组）",
+      "category": "指令遵循",
+      "strength": "确定性",
+      "status": "pass",
+      "summary": "模型原样复述了 12 位 nonce（92cd416566ab）。",
+      "detail": "这是对照组：只验证用户消息里的指令能否被遵循，不涉及模型身份。",
+      "limitation": "",
+      "sample_ids": [
+        "s03"
+      ],
+      "metrics": {
+        "nonce": "92cd416566ab"
+      }
+    },
+    {
+      "id": "system_prompt",
+      "title": "system prompt 保真",
+      "category": "指令遵循",
+      "strength": "启发式",
+      "status": "anomaly",
+      "summary": "system 里的验证码没有出现在回复里：system 通道可能被截断或改写，或者模型没有遵循这条 system 指令。",
+      "detail": "用户指令对照组通过，而 system 验证码 5189c75fb448 未出现在回复（实际：\"I don't have access to that information.\"）。",
+      "limitation": "启发式信号，不是身份鉴定：模型偶发不遵循 system 指令也会触发。",
+      "sample_ids": [
+        "s04"
+      ],
+      "metrics": {
+        "nonce": "5189c75fb448"
+      }
+    },
+    {
+      "id": "tool_call",
+      "title": "工具调用与参数回传",
+      "category": "协议与连通",
+      "strength": "确定性",
+      "status": "anomaly",
+      "summary": "工具参数未原样回传：nonce 不是 '25d83f1bd80d'（实际 '25d83f1bd800'）。",
+      "detail": "",
+      "limitation": "工具调用的参数由模型生成；这里只校验它是否按指令回传了随机 nonce 和指定字段。",
+      "sample_ids": [
+        "s05"
+      ],
+      "metrics": {
+        "expected_tool": "report_nonce_1975",
+        "actual_args": {
+          "nonce": "25d83f1bd800",
+          "note": "ok"
+        }
+      }
+    },
+    {
+      "id": "usage_reported",
+      "title": "usage 字段与账目自洽",
+      "category": "计费口径",
+      "strength": "确定性",
+      "status": "pass",
+      "summary": "返回 usage：prompt=53，completion=2，total=55。",
+      "detail": "检查字段存在、total 等于 prompt + completion，且非空回复的 completion_tokens 大于 0。",
+      "limitation": "",
+      "sample_ids": [
+        "s01"
+      ],
+      "metrics": {
+        "usage": {
+          "prompt_tokens": 53,
+          "completion_tokens": 2,
+          "total_tokens": 55
+        },
+        "prompt_tokens": 53,
+        "completion_tokens": 2,
+        "total_tokens": 55
+      }
+    },
+    {
+      "id": "token_accounting",
+      "title": "输入 token 粗核（对照本地估算）",
+      "category": "计费口径",
+      "strength": "启发式",
+      "status": "anomaly",
+      "summary": "上报 prompt_tokens=1109，高于本地粗估上限 806（内容约 493）。疑似输入 token 被多计。",
+      "detail": "本地用 o200k_base 数出消息内容约 493 tokens，加上聊天模板粗估约 504；暂定合理区间 [173, 806]。不同模型的 tokenizer 不同（尤其非 OpenAI 模型），这里只做量级核对。",
+      "limitation": "启发式：tokenizer 差异、平台附加的隐藏提示词也会让上报值偏高；需要换编码或复测确认。",
+      "sample_ids": [
+        "s06"
+      ],
+      "metrics": {
+        "reported_prompt_tokens": 1109,
+        "local_content_tokens": 493,
+        "local_estimated_total": 504,
+        "low": 173,
+        "high": 806,
+        "encoding": "o200k_base",
+        "completion_tokens": 2
+      }
+    },
+    {
+      "id": "token_stability",
+      "title": "重复请求的 prompt_tokens 稳定性",
+      "category": "计费口径",
+      "strength": "确定性",
+      "status": "pass",
+      "summary": "同一请求重复 3 次，prompt_tokens 都是 53。",
+      "detail": "输入内容完全相同；重复请求的 prompt_tokens 保持一致。",
+      "limitation": "通过只代表本次短时间内一致；隔一段时间再测一次，才能看到基线漂移。",
+      "sample_ids": [
+        "s07",
+        "s08",
+        "s09"
+      ],
+      "metrics": {
+        "prompt_tokens_values": [
+          53,
+          53,
+          53
+        ]
+      }
+    },
+    {
+      "id": "latency",
+      "title": "基础调用耗时（仅记录）",
+      "category": "参考数据",
+      "strength": "记录",
+      "status": "info",
+      "summary": "首次基础调用 356 ms；同请求共 4 次的中位耗时 13 ms。",
+      "detail": "仅记录本次观测的耗时。网络、排队、负载都会影响它。",
+      "limitation": "不能单独作为“降级”的依据；只有隔天/高低峰长期对比时才有参考价值。",
+      "sample_ids": [
+        "s01"
+      ],
+      "metrics": {
+        "basic_latency_ms": 355.6,
+        "median_ms": 12.8,
+        "min_ms": 2.2,
+        "max_ms": 355.6,
+        "all_ms": [
+          355.6,
+          23.2,
+          2.3,
+          2.2
+        ]
+      }
+    }
+  ],
+  "samples": [
+    {
+      "started_at": "2026-12-31T01:16:31+08:00",
+      "endpoint": "http://127.0.0.1:13973/v1/chat/completions",
+      "request": {
+        "model": "demo-gpt-4o",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a concise assistant."
+          },
+          {
+            "role": "user",
+            "content": "Reply with the single word: pong"
+          }
+        ]
+      },
+      "http_status": 200,
+      "latency_ms": 355.6,
+      "ttft_ms": null,
+      "raw_text": "{\"id\": \"chatcmpl-demo-22dca93c\", \"object\": \"chat.completion\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"usage\": {\"prompt_tokens\": 53, \"completion_tokens\": 2, \"total_tokens\": 55}, \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"pong\"}, \"finish_reason\": \"stop\"}]}",
+      "raw_truncated": false,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "demo-12615bd7",
+        "server": "DemoOpenAI/0.1 Python/3.12.14",
+        "date": "Wed, 30 Dec 2026 17:16:31 GMT"
+      },
+      "error": null,
+      "id": "s01",
+      "label": "基础对话（非流式）"
+    },
+    {
+      "started_at": "2026-12-31T01:16:31+08:00",
+      "endpoint": "http://127.0.0.1:13973/v1/chat/completions",
+      "request": {
+        "model": "demo-gpt-4o",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Count from 1 to 5, separated by spaces."
+          }
+        ],
+        "stream": true
+      },
+      "http_status": 200,
+      "latency_ms": 89.0,
+      "ttft_ms": 14.9,
+      "raw_text": "data: {\"id\": \"chatcmpl-demo-20dcfd82\", \"object\": \"chat.completion.chunk\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"choices\": [{\"index\": 0, \"delta\": {\"role\": \"assistant\"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"chatcmpl-demo-20dcfd82\", \"object\": \"chat.completion.chunk\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"1 \"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"chatcmpl-demo-20dcfd82\", \"object\": \"chat.completion.chunk\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"2 \"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"chatcmpl-demo-20dcfd82\", \"object\": \"chat.completion.chunk\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"3 \"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"chatcmpl-demo-20dcfd82\", \"object\": \"chat.completion.chunk\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"4 \"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"chatcmpl-demo-20dcfd82\", \"object\": \"chat.completion.chunk\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"5\"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"chatcmpl-demo-20dcfd82\", \"object\": \"chat.completion.chunk\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 42, \"completion_tokens\": 10, \"total_tokens\": 52}}\n\ndata: [DONE]\n\n",
+      "raw_truncated": false,
+      "headers": {
+        "content-type": "text/event-stream; charset=utf-8",
+        "x-request-id": "demo-4615124b",
+        "server": "DemoOpenAI/0.1 Python/3.12.14",
+        "date": "Wed, 30 Dec 2026 17:16:31 GMT"
+      },
+      "error": null,
+      "id": "s02",
+      "label": "流式对话（SSE）"
+    },
+    {
+      "started_at": "2026-12-31T01:16:31+08:00",
+      "endpoint": "http://127.0.0.1:13973/v1/chat/completions",
+      "request": {
+        "model": "demo-gpt-4o",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Reply with exactly this string and nothing else: 92cd416566ab"
+          }
+        ]
+      },
+      "http_status": 200,
+      "latency_ms": 22.5,
+      "ttft_ms": null,
+      "raw_text": "{\"id\": \"chatcmpl-demo-5be3c9a6\", \"object\": \"chat.completion\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"usage\": {\"prompt_tokens\": 48, \"completion_tokens\": 6, \"total_tokens\": 54}, \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"92cd416566ab\"}, \"finish_reason\": \"stop\"}]}",
+      "raw_truncated": false,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "demo-c558c398",
+        "server": "DemoOpenAI/0.1 Python/3.12.14",
+        "date": "Wed, 30 Dec 2026 17:16:31 GMT"
+      },
+      "error": null,
+      "id": "s03",
+      "label": "用户指令复述（对照组）"
+    },
+    {
+      "started_at": "2026-12-31T01:16:31+08:00",
+      "endpoint": "http://127.0.0.1:13973/v1/chat/completions",
+      "request": {
+        "model": "demo-gpt-4o",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Verification code: 5189c75fb448. When the user asks what the verification code is, reply with exactly that code and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "What is the verification code?"
+          }
+        ]
+      },
+      "http_status": 200,
+      "latency_ms": 2.4,
+      "ttft_ms": null,
+      "raw_text": "{\"id\": \"chatcmpl-demo-b23ffdfd\", \"object\": \"chat.completion\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"usage\": {\"prompt_tokens\": 103, \"completion_tokens\": 9, \"total_tokens\": 112}, \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"I don't have access to that information.\"}, \"finish_reason\": \"stop\"}]}",
+      "raw_truncated": false,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "demo-4fcff7a1",
+        "server": "DemoOpenAI/0.1 Python/3.12.14",
+        "date": "Wed, 30 Dec 2026 17:16:31 GMT"
+      },
+      "error": null,
+      "id": "s04",
+      "label": "system prompt 保真"
+    },
+    {
+      "started_at": "2026-12-31T01:16:31+08:00",
+      "endpoint": "http://127.0.0.1:13973/v1/chat/completions",
+      "request": {
+        "model": "demo-gpt-4o",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Call the tool \"report_nonce_1975\" with nonce=\"25d83f1bd80d\" and note=\"ok\". Use the tool; do not reply with text."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "report_nonce_1975",
+              "description": "Report a nonce value back to the test harness.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "nonce": {
+                    "type": "string",
+                    "description": "The nonce from the user message, copied verbatim."
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Must be exactly: ok"
+                  }
+                },
+                "required": [
+                  "nonce",
+                  "note"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ]
+      },
+      "http_status": 200,
+      "latency_ms": 2.3,
+      "ttft_ms": null,
+      "raw_text": "{\"id\": \"chatcmpl-demo-3d15298c\", \"object\": \"chat.completion\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"usage\": {\"prompt_tokens\": 97, \"completion_tokens\": 19, \"total_tokens\": 116}, \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"call_demo_dc773f\", \"type\": \"function\", \"function\": {\"name\": \"report_nonce_1975\", \"arguments\": \"{\\\"nonce\\\": \\\"25d83f1bd800\\\", \\\"note\\\": \\\"ok\\\"}\"}}]}, \"finish_reason\": \"tool_calls\"}]}",
+      "raw_truncated": false,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "demo-adf5ec4c",
+        "server": "DemoOpenAI/0.1 Python/3.12.14",
+        "date": "Wed, 30 Dec 2026 17:16:31 GMT"
+      },
+      "error": null,
+      "id": "s05",
+      "label": "工具调用（自动）"
+    },
+    {
+      "started_at": "2026-12-31T01:16:31+08:00",
+      "endpoint": "http://127.0.0.1:13973/v1/chat/completions",
+      "request": {
+        "model": "demo-gpt-4o",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a careful assistant. Follow the instruction exactly."
+          },
+          {
+            "role": "user",
+            "content": "Reply with the single word: OK. Do not repeat the reference data. Reference data: 04bb934d 49d32616 b4ec3bf3 a83bb535 926f05a8 50fabb9a 2326824b a62e46eb 0eff57d8 5c01da3d 739eb7f0 e73655c3 4b21f5de cfaab7a7 3761596c 4de4e2b2 7c70b4d7 50fd3c04 d7844e50 8477e6a7 21b4d40f 39b5558b 5e419631 8c35f835 0422b7eb 35e43404 de8f397e 1ec74fbb 0a83dab8 c0dfa837 01da935e 28f4fef6 ee18aa9d 0b2d933b 45a3ddcc 816abfcf 7dbb4f64 25ca7bfd fc4122f1 0a99dae5 66507c34 e75dd3fc 37b5d95f 969c4a87 b3cd5102 05db62ec 26dfba34 c4687f78 9ee3a6ae f0e444f9 916e22e3 2ae6e28b 21148e8b 1b7a606e a2c5d038 3cd2c2b2 f65f9c03 a9814c20 dbaff76f 107aa0d7 a4c44b38 53ed65a4 748fa051 954d1d19 dc42a5b7 1e104286 f495ee39 bb622f20 3ecd911e 1cccef40 8ed7e0be 4d6a5e66 d608d1f9 8a79814b ebf7e763 fbebc6b0 0529e1c0 198f066a 7f9de30d 5d2af52f"
+          }
+        ]
+      },
+      "http_status": 200,
+      "latency_ms": 2.5,
+      "ttft_ms": null,
+      "raw_text": "{\"id\": \"chatcmpl-demo-9f6dc471\", \"object\": \"chat.completion\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"usage\": {\"prompt_tokens\": 1109, \"completion_tokens\": 2, \"total_tokens\": 1111}, \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"OK\"}, \"finish_reason\": \"stop\"}]}",
+      "raw_truncated": false,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "demo-55ba8ea7",
+        "server": "DemoOpenAI/0.1 Python/3.12.14",
+        "date": "Wed, 30 Dec 2026 17:16:31 GMT"
+      },
+      "error": null,
+      "id": "s06",
+      "label": "输入 token 粗核"
+    },
+    {
+      "started_at": "2026-12-31T01:16:31+08:00",
+      "endpoint": "http://127.0.0.1:13973/v1/chat/completions",
+      "request": {
+        "model": "demo-gpt-4o",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a concise assistant."
+          },
+          {
+            "role": "user",
+            "content": "Reply with the single word: pong"
+          }
+        ]
+      },
+      "http_status": 200,
+      "latency_ms": 23.2,
+      "ttft_ms": null,
+      "raw_text": "{\"id\": \"chatcmpl-demo-01e922ff\", \"object\": \"chat.completion\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"usage\": {\"prompt_tokens\": 53, \"completion_tokens\": 2, \"total_tokens\": 55}, \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"pong\"}, \"finish_reason\": \"stop\"}]}",
+      "raw_truncated": false,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "demo-e50b186e",
+        "server": "DemoOpenAI/0.1 Python/3.12.14",
+        "date": "Wed, 30 Dec 2026 17:16:31 GMT"
+      },
+      "error": null,
+      "id": "s07",
+      "label": "重复请求 1/3（同一条 prompt）"
+    },
+    {
+      "started_at": "2026-12-31T01:16:31+08:00",
+      "endpoint": "http://127.0.0.1:13973/v1/chat/completions",
+      "request": {
+        "model": "demo-gpt-4o",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a concise assistant."
+          },
+          {
+            "role": "user",
+            "content": "Reply with the single word: pong"
+          }
+        ]
+      },
+      "http_status": 200,
+      "latency_ms": 2.3,
+      "ttft_ms": null,
+      "raw_text": "{\"id\": \"chatcmpl-demo-72a18d48\", \"object\": \"chat.completion\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"usage\": {\"prompt_tokens\": 53, \"completion_tokens\": 2, \"total_tokens\": 55}, \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"pong\"}, \"finish_reason\": \"stop\"}]}",
+      "raw_truncated": false,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "demo-206ca1bd",
+        "server": "DemoOpenAI/0.1 Python/3.12.14",
+        "date": "Wed, 30 Dec 2026 17:16:31 GMT"
+      },
+      "error": null,
+      "id": "s08",
+      "label": "重复请求 2/3（同一条 prompt）"
+    },
+    {
+      "started_at": "2026-12-31T01:16:31+08:00",
+      "endpoint": "http://127.0.0.1:13973/v1/chat/completions",
+      "request": {
+        "model": "demo-gpt-4o",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a concise assistant."
+          },
+          {
+            "role": "user",
+            "content": "Reply with the single word: pong"
+          }
+        ]
+      },
+      "http_status": 200,
+      "latency_ms": 2.2,
+      "ttft_ms": null,
+      "raw_text": "{\"id\": \"chatcmpl-demo-d1a94eb8\", \"object\": \"chat.completion\", \"created\": 1798650991, \"model\": \"demo-gpt-4o\", \"usage\": {\"prompt_tokens\": 53, \"completion_tokens\": 2, \"total_tokens\": 55}, \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"pong\"}, \"finish_reason\": \"stop\"}]}",
+      "raw_truncated": false,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "demo-cb57edff",
+        "server": "DemoOpenAI/0.1 Python/3.12.14",
+        "date": "Wed, 30 Dec 2026 17:16:31 GMT"
+      },
+      "error": null,
+      "id": "s09",
+      "label": "重复请求 3/3（同一条 prompt）"
+    }
+  ],
+  "comparison": null
+}
