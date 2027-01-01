@@ -1,0 +1,3 @@
+# Build-time only. End users of the standalone EXE need none of this.
+-r requirements.txt
+pyinstaller>=6.0

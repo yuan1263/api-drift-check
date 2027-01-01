@@ -1,0 +1,18 @@
+o200k_base BPE file for tiktoken
+================================
+
+File in this directory:
+  fb374d419588a4632f3f557e76b4b70aebbca790
+
+Source:
+  https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken
+
+Size: 3,613,922 bytes
+SHA-256: 446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d
+
+tiktoken names cache files after sha1(blobpath); this file is the unmodified
+cache entry created by tiktoken when loading the o200k_base encoding.
+
+The file is bundled only so that the default local token estimate works
+without network access in the standalone Windows build. tiktoken itself is
+MIT licensed: https://github.com/openai/tiktoken

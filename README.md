@@ -4,31 +4,57 @@
 
 它不抓包、不逆向、不登录你的中转站后台；也**不声称能鉴定模型真假**。它只把一次调用里能实测的东西摆出来：通不通、流式正不正常、system prompt 和工具参数有没有被动过、usage 是否自洽、输入 token 有没有明显多计、重复请求是否稳定。
 
-> 当前版本：**v0.1.0**（初代，Windows 实测）。示例报告由内置模拟接口生成，报告内都有「演示数据」标记，不是对真实站点的评价。
+> 当前版本：**v0.2.0**。Windows 单文件 EXE 已发布到 [GitHub Releases](https://github.com/yuan1263/api-drift-check/releases/latest)，**下载后不需要安装 Python**。
 >
-> - [正常演示报告](examples/demo-clean.html) · [掺假演示报告](examples/demo-faulty.html)
+> - [直接下载 v0.2.0 EXE](https://github.com/yuan1263/api-drift-check/releases/download/v0.2.0/api-drift-check-v0.2.0-win64.exe) · [下载 SHA-256 校验文件](https://github.com/yuan1263/api-drift-check/releases/download/v0.2.0/api-drift-check-v0.2.0-win64.exe.sha256)
+> - [正常演示报告（在线版）](examples/demo-clean.html) · [掺假演示报告（在线版）](examples/demo-faulty.html)
+> - 示例报告由内置模拟接口生成，报告内都有「演示数据」标记，不是对真实站点的评价。
 > - 下方截图来自掺假演示（页面底部含原始证据和阅读须知；截图只截了上半部分）
 
 ![掺假演示报告截图](docs/screenshot-faulty.png)
 
 ---
 
-## 一、先看演示（不花钱、不联网）
+## 一、下载 EXE，先看演示（不花钱、不联网）
 
-### 方式 A：双击
+### 方式 A：双击运行（V2 默认）
 
-双击 `start.bat`，输入数字后回车：
+1. 从 [Releases](https://github.com/yuan1263/api-drift-check/releases/latest) 下载 `api-drift-check-v0.2.0-win64.exe`。
+2. 双击。出现菜单后输入数字并回车：
 
 ```
-[1] 看正常演示（模拟一个配合的站点，应无异常）
-[2] 看掺假演示（模拟一个作弊的站点，应发现 3 项异常）
+[1] 看正常演示（内置模拟接口：应无异常）
+[2] 看掺假演示（内置模拟接口：应发现 3 项异常）
 [3] 检测真实接口（会产生少量真实调用费用）
 [0] 退出
 ```
 
-选 `1` 或 `2` 会用本机回环地址上的模拟接口跑完全部检查，并自动用默认浏览器打开报告。没有 API Key 也可以看。
+选 `1` 或 `2` 会用本机回环地址上的模拟接口跑完全部检查，**不访问外网、不需要 API Key、不消耗额度**，并自动用默认浏览器打开报告。完成后按回车可回到菜单，选 `0` 退出。
 
-### 方式 B：命令行
+> 报告和 JSON 默认写在 **EXE 所在目录的 `reports\`** 下（从源码运行时写在项目目录的 `reports\`）。把 EXE 放在桌面运行时，报告也会落在一个固定的可读位置。
+>
+> EXE 目前**没有代码签名**。如果 Windows SmartScreen 弹出「已保护你的电脑」，需要点「更多信息」后确认来源与校验和再决定是否运行；只从本仓库 Releases 下载。
+>
+> 校验下载文件（PowerShell）：
+>
+> ```powershell
+> Get-FileHash .\api-drift-check-v0.2.0-win64.exe -Algorithm SHA256
+> Get-Content .\api-drift-check-v0.2.0-win64.exe.sha256
+> ```
+>
+> v0.2.0 的 SHA-256：`3520633daf5295eff0e82cc7a37fe01d23f5b2c00405590eda9332aae678d1bd`。
+
+### 方式 B：EXE 命令行
+
+```powershell
+# 先切到 EXE 所在目录
+.\api-drift-check-v0.2.0-win64.exe --version
+.\api-drift-check-v0.2.0-win64.exe --demo --open
+.\api-drift-check-v0.2.0-win64.exe --demo faulty --open
+.\api-drift-check-v0.2.0-win64.exe --help
+```
+
+### 方式 C：源码运行（开发/审查用）
 
 ```powershell
 cd "F:\api jian ce v1"
@@ -39,11 +65,10 @@ cd "F:\api jian ce v1"
 # 掺假演示：应「发现 3 项异常信号」
 .\.venv\Scripts\python.exe check.py --demo faulty --open
 
-# 不用 venv 的话（需先装依赖，见第三节）
-py -3 check.py --demo
+# 或者双击 start.bat，用菜单操作
 ```
 
-演示结论（实测）：
+演示结论（已在打包后的 EXE 上离线实测）：
 
 | 演示 | 退出码 | 结论 | 异常项 |
 |---|---|---|---|
@@ -56,11 +81,24 @@ py -3 check.py --demo
 
 ## 二、检测真实接口
 
-### 命令行（推荐）
+真实检测会消耗站点额度，建议先用便宜的小模型。一次检测约 9～10 次很小的对话请求；费用以站点实际计费为准。
+
+### EXE 交互方式
+
+双击 EXE（或直接不带参数运行），选 `[3]`，按提示输入：
+
+1. **接口 Base URL**，例如 `https://你的站点/v1`
+2. **模型名**，例如 `gpt-4o-mini`
+3. **每项重复次数**，回车默认 `3`
+4. **API Key**（输入时不显示；只保存在本次进程内存里，不写入报告）
+
+跑完自动打开报告，按回车回到菜单。
+
+### 命令行（推荐，方便保存参数与脚本化）
 
 ```powershell
-# 交互输入 API Key（不回显）。适合第一次使用。
-.\.venv\Scripts\python.exe check.py `
+# 交互输入 API Key（不回显）。EXE 和源码二选一即可。
+.\api-drift-check-v0.2.0-win64.exe `
   --base-url "https://你的站点/v1" `
   --model "gpt-4o-mini" `
   --name "某中转站" `
@@ -69,15 +107,20 @@ py -3 check.py --demo
   --open
 ```
 
+```powershell
+# 从源码运行时，把上面的 exe 换回 .\.venv\Scripts\python.exe check.py 即可
+.\.venv\Scripts\python.exe check.py --base-url "https://你的站点/v1" --model "gpt-4o-mini"
+```
+
 也可以在 PowerShell 里这样给 Key（**不要**在共享屏幕/录屏时用 `--key`，它会进入 shell 历史）：
 
 ```powershell
 $env:APIDRIFT_KEY = "sk-你的key"
-.\.venv\Scripts\python.exe check.py --base-url "https://你的站点/v1" --model "gpt-4o-mini"
+.\api-drift-check-v0.2.0-win64.exe --base-url "https://你的站点/v1" --model "gpt-4o-mini"
 Remove-Item Env:APIDRIFT_KEY
 ```
 
-`check.py --help` 有完整参数说明。常用参数：
+`--help` 有完整参数说明。常用参数：
 
 | 参数 | 说明 |
 |---|---|
@@ -87,34 +130,32 @@ Remove-Item Env:APIDRIFT_KEY
 | `--name` / `--group` / `--price` | 可选，只写入报告的备注字段，**不参与判定** |
 | `--samples` | 同一 prompt 重复次数，默认 `3`；`1` 可减少一次调用，但稳定性项会变成「未观测」 |
 | `--timeout` | 单次请求超时秒数，默认 `60` |
-| `--out` | 报告目录，默认 `reports/` |
+| `--out` | 报告目录。EXE 默认是 **EXE 同目录的 `reports\`**；源码默认是项目下 `reports/` |
 | `--baseline` / `--no-compare` | 指定旧报告 JSON 作对比 / 关闭自动对比 |
 | `--open` | 生成后用默认浏览器打开 HTML |
-| `--encoding` | 本地 token 估算用的 tiktoken 编码，默认 `o200k_base` |
+| `--encoding` | 本地 token 估算用的 tiktoken 编码，默认 `o200k_base`（EXE 已随包内置） |
 | `--insecure` | 跳过 TLS 证书校验。只在明确知道原因时用，日常不要用 |
 | `--demo [clean\|faulty]` | 内置模拟接口演示，不访问网络、不消耗真实额度 |
-
-**一次真实检测发多少请求？** 默认 `--samples 3` 时，正常路径约 **9～10 次**很小的对话请求（若自动工具调用没有被触发，会强制重试一次，增加 1 次）。请求会计入你站点账户的真实用量，费用取决于该站单价与所用模型；先用小模型试。演示模式只连 `127.0.0.1` 的模拟服务器，不花钱。
+| `--version` | 打印版本号（v0.2.0 起） |
 
 **退出码**：`0` = 未发现异常或无法判定；`2` = 至少一项异常信号，或基础调用失败；`1` = 输出目录无法创建。适合放进 CI 或定时脚本。
 
-### 双击 `start.bat` 的真实检测
-
-选 `[3]`，按提示填 Base URL、模型名、重复次数（回车默认 3）。随后 `check.py` 会提示输入 API Key（不显示、不落盘）。跑完自动打开报告。
-
 ### 只看「价格」
 
-v0.1 的 `--price` / `--group` **只是备注字段，不做判定**。一份报告只针对「这个 URL + 这个模型 + 这个分组」这一次观测；换模型或分组请分别测，对比报告也会按这三项自动区分基线。
+`--price` / `--group` **只是备注字段，不做判定**。一份报告只针对「这个 URL + 这个模型 + 这个分组」这一次观测；换模型或分组请分别测，对比报告也会按这三项自动区分基线。
 
 ---
 
-## 三、安装与运行环境
+## 三、V2 更新了什么
 
-- 需要 **Python 3.10+**。本机已在项目下创建 `.venv`（Python 3.12.14）并安装好 `tiktoken`，双击 `start.bat` 会优先使用它，不用再装。
-- 换机器或没有 `.venv` 时：`py -3 -m pip install -r requirements.txt`。
-- `tiktoken` 只用于「输入 token 粗核」。**不装也能跑**，该项自动记为「未观测」，不算异常也不阻塞其他检查。
-- HTTP、HTML、测试全部用 Python 标准库，没有其他运行依赖。
-- 本机系统里另有一个 `py -3` 是 Python 3.15.2，未装 `tiktoken`；项目 `.venv` 与本机默认 `py` 互不影响。
+- **Windows 单文件 EXE**：PyInstaller `onefile` 打包，约 13.8 MB，内嵌 Python 运行时与依赖；不用装 Python，不用先 `pip install`。
+- **双击有菜单**：不带参数启动且处于交互终端时，进入菜单（演示 / 真实检测 / 退出）；检测完可回到菜单继续。
+- **离线 token 粗核**：随包带上 `o200k_base` tiktoken 编码缓存并校验哈希，正常演示在断网代理下也能完成「输入 token 粗核」，不会因下载编码失败而退化成「未观测」。
+- **报告落在 EXE 旁边**：打包后默认输出目录固定为 `EXE 所在目录\reports\`，不依赖启动时的工作目录。
+- **版本信息与图标**：EXE 带图标，属性里可见 `0.2.0`。
+- **测试从 8 个增至 14 个**：新增编码缓存/哈希、版本号、默认输出目录、菜单流程等用例。
+
+v0.1 的 9 项检查逻辑与报告格式没有改变；v0.2.0 的改动集中在分发与启动体验。
 
 ---
 
@@ -153,6 +194,7 @@ v0.1 的 `--price` / `--group` **只是备注字段，不做判定**。一份报
 - **指定基线**：`--baseline "F:\path\to\old-report.json"`。
 - **关闭对比**：`--no-compare`。
 - 对比只显示“这次和上次哪里不一样”，**不解释原因**；状态变化本身也是线索，不是结论。建议在不同时间段各测一次，再看漂移。
+- v0.2.0 的 EXE 默认把报告写到 EXE 同目录的 `reports\`，所以连续在同一位置运行会自然积累可对比的历史报告。
 
 ---
 
@@ -165,31 +207,76 @@ v0.1 的 `--price` / `--group` **只是备注字段，不做判定**。一份报
 5. **只测 OpenAI 兼容的 `/chat/completions`**（及流式 SSE）。Claude 原生协议、Gemini 原生协议、Anthropic 原生接口等不适用；请填站点提供的 OpenAI 兼容入口。
 6. **不要拿它当打假判决书**：异常信号可能是模型偶发不听话、tokenizer 差异、支持字段不完整等造成。先看证据，隔段时间复测，再结合你自己的实际调用体验；本工具不替你向任何商家维权或背书。
 7. 测试时如遇证书错误，默认会如实报错；**不要轻易加 `--insecure`**。`--insecure` 会跳过 TLS 校验，只应在你完全清楚风险时用于调试。
+8. **EXE 没有代码签名**。SmartScreen 或杀毒软件可能对未签名的 PyInstaller 单文件程序给出警告；这是分发限制，不代表本工具需要联网或读取你的浏览器数据。请核对 SHA-256，只从本仓库 Releases 下载，或按下方步骤自行从源码构建。
+9. **单文件 EXE 运行时**会把内置依赖解压到系统临时目录（`%TEMP%\_MEI…`），退出后清理；这是 PyInstaller `onefile` 的正常行为。如果系统临时目录不可写，启动会报临时目录错误，可换到正常用户会话再试。
 
 ---
 
-## 七、项目结构
+## 七、安装、运行源码与自行构建
+
+### 直接运行 EXE
+
+- 系统：Windows 10/11 x64（本机 Windows 实测）。
+- 不需要 Python，不需要管理员权限，不需要联网（真实检测与 `--open` 除外）。
+- 主程序约 13.8 MB；报告位于 EXE 同目录的 `reports\`。
+
+### 运行源码
+
+- 需要 **Python 3.10+**。本机项目下已有 `.venv`（Python 3.12.14），`start.bat` 会优先使用它。
+- 换机器或没有 `.venv` 时：`py -3 -m pip install -r requirements.txt`。
+- 源码运行时使用 `check.py`，`start.bat` 提供 Windows 双击菜单；`tiktoken` 缺失时「输入 token 粗核」记为「未观测」，不算异常也不阻塞其他检查。
+
+### 自行构建 EXE
+
+要求：Windows、Python 3.10+、可联网安装构建依赖（首次约需 PyInstaller 6.x）。
+
+```powershell
+cd "F:\api jian ce v1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+`build.ps1` 会依次：安装 `requirements-build.txt` → 跑全部 unittest → 调 PyInstaller 按 `api-drift-check.spec` 打包 → 把产物复制为 `dist\api-drift-check-v<版本>-win64.exe` → 生成同名 `.sha256`。
+
+- 版本号来自 `apidrift\__init__.py` 的 `__version__`；版本资源单独在 `packaging\version_info.txt`，升版本时两处要一起改。
+- 构建脚本含中文，Windows PowerShell 5.1 读取时依赖 **UTF-8 BOM**，请勿保存为无 BOM 的 UTF-8。
+- tiktoken 的 `o200k_base` 编码缓存随源码放在 `apidrift\vendor\tiktoken_cache\`，打包时由 spec 一并带入。
+
+---
+
+## 八、项目结构
 
 ```
 F:\api jian ce v1\
-├─ check.py                 CLI 入口（python check.py --help）
-├─ start.bat                Windows 双击菜单：演示 / 真实检测
+├─ check.py                 CLI 入口（Python）
+├─ start.bat                Windows 源码运行菜单：演示 / 真实检测（v0.2）
+├─ build.ps1                构建脚本：测试 → 打包 → 复制带版本文件名 → 写 SHA256
+├─ requirements.txt         运行依赖（tiktoken）
+├─ requirements-build.txt   构建依赖（PyInstaller）
+├─ api-drift-check.spec     PyInstaller 单文件打包配置
 ├─ apidrift\
-│  ├─ __init__.py           版本号与工具名
+│  ├─ __init__.py           版本号与工具名（0.2.0）
 │  ├─ client.py             标准库 HTTP、SSE 解析、响应归一化
 │  ├─ checks.py             9 项检查、token 粗核、结论计算
 │  ├─ report.py             单文件中文 HTML 报告（自动转义，内嵌数据）
 │  ├─ demo.py               内置模拟接口（clean / faulty）
-│  ├─ cli.py                参数、报告落盘、基线对比
+│  ├─ cli.py                参数、交互菜单、报告落盘、基线对比
+│  ├─ tokens.py             tiktoken 离线缓存准备与编码加载
+│  ├─ vendor\tiktoken_cache\o200k_base 编码缓存 + NOTICE.txt
 │  └─ utils.py              掩码、时间、文件名等小工具
+├─ packaging\
+│  ├─ api-drift-check.ico / .png   应用图标
+│  └─ version_info.txt     EXE 版本资源
 ├─ examples\
 │  ├─ demo-clean.html / .json  正常演示
 │  └─ demo-faulty.html / .json 掺假演示
 ├─ docs\screenshot-clean.png、screenshot-faulty.png
-├─ tests\test_v1.py         标准库 unittest（8 个用例）
-├─ requirements.txt         tiktoken（可选）
-├─ .venv\                   本机已装好依赖的 Python 3.12 环境（不提交、可重建）
-├─ reports\                 真实检测/演示的默认输出目录（运行时自动创建）
+├─ tests\
+│  ├─ test_v1.py             v0.1 用例（8 个）
+│  └─ test_v2.py             v0.2 用例（6 个）
+├─ dist\                     构建产物（不提交，发布到 Releases）
+├─ build\                    PyInstaller 中间文件（不提交）
+├─ .venv\                    本机已装好依赖的 Python 3.12 环境（不提交、可重建）
+├─ reports\                  源码运行时的默认输出目录（运行时自动创建）
 ├─ LICENSE                  MIT
 └─ .gitignore
 ```
@@ -201,19 +288,19 @@ cd "F:\api jian ce v1"
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-本机 2026-12-31 实测：**8/8 通过**。测试含正常/掺假模拟接口、SSE 解析、URL 推断、报告转义、基线对比、CLI 退出码与文件落盘、缺参报错。
+2027-01-01 实测：**14/14 通过**。覆盖正常/掺假模拟接口、SSE 解析、URL 推断、报告转义、基线对比、CLI 退出码与文件落盘、缺参报错，以及离线编码缓存、版本号、默认输出目录和交互菜单流程。
 
 ---
 
-## 八、下一步可以往哪走
+## 九、下一步可以往哪走
 
-v0.1 先把「本地、诚实、能复现」做扎实。后续候选（还没有做）：
+v0.2 把「拿到手就能跑」补齐了。后续候选（还没有做）：
 
 - 多站点并排对比（同一模型，各站报告放一张表）；
 - 定时复测 + 历史趋势（现在只有和上一份基线的两两对比）；
 - 用户上传自己的账单/后台导出，做「单价与 token 计费对账」；
-- 打包成免 Python 的 Windows 单文件 exe（当前是 `start.bat` + Python；请只从可信来源获取本工具，不要用来路不明的已打包 exe）。
+- 代码签名与自动更新（当前 EXE 未签名，需要手动下载新版）。
 
 ---
 
-*api-drift-check v0.1.0 · 生成与检测都在本地 · License: MIT*
+*api-drift-check v0.2.0 · 生成与检测都在本地 · License: MIT*

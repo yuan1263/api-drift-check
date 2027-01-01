@@ -1,4 +1,4 @@
-"""The v0.1 check suite.
+"""The v0.2 check suite.
 
 Design rules:
 - Only observable facts go into the report; no "model identity" verdicts.
@@ -20,6 +20,7 @@ from .client import (
     post_chat,
     summarize_sample,
 )
+from .tokens import get_encoding
 from .utils import STATUS_LABELS, human_ms, new_nonce, truncate
 
 DEFAULT_ENCODING = "o200k_base"
@@ -451,9 +452,7 @@ class CheckRunner:
             return self._enc
         self._enc_loaded = True
         try:
-            import tiktoken  # type: ignore
-
-            self._enc = tiktoken.get_encoding(self.encoding)
+            self._enc = get_encoding(self.encoding)
         except Exception:
             self._enc = None
         return self._enc

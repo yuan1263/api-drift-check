@@ -124,7 +124,7 @@ pre{margin:0;background:#0f1e1b;color:#dbe9e4;border-radius:9px;padding:12px 14p
 <body>
 <header class="topbar">
   <div class="wrap">
-    <span class="brand"><span class="dot"></span>api-drift-check <span style="font-weight:400;opacity:.65">v0.1.0 · DEMO</span></span>
+    <span class="brand"><span class="dot"></span>api-drift-check <span style="font-weight:400;opacity:.65">v0.2.0 · DEMO</span></span>
     <span class="right">本地生成 · 无遥测 · 可复现，不靠信任</span>
   </div>
 </header>
@@ -136,14 +136,14 @@ pre{margin:0;background:#0f1e1b;color:#dbe9e4;border-radius:9px;padding:12px 14p
     <div class="chips"><span class="chip"><span class="swatch anomaly"></span>异常信号 <b>0</b></span><span class="chip"><span class="swatch inconclusive"></span>无法判定 <b>0</b></span><span class="chip"><span class="swatch unsupported"></span>未观测 <b>0</b></span><span class="chip"><span class="swatch pass"></span>通过 <b>8</b></span><span class="chip"><span class="swatch info"></span>仅记录 <b>1</b></span></div>
   </section>
 
-  <section class="meta-grid" aria-label="检测信息"><div class="meta-item"><div class="k">站点 / 备注</div><div class="v">内置模拟接口 · 正常演示</div></div><div class="meta-item"><div class="k">模型</div><div class="v mono">demo-gpt-4o</div></div><div class="meta-item"><div class="k">分组</div><div class="v">未提供</div></div><div class="meta-item"><div class="k">价格 / 倍率</div><div class="v">未提供</div></div><div class="meta-item"><div class="k">接口 Base URL</div><div class="v mono">http://127.0.0.1:13958/v1</div></div><div class="meta-item"><div class="k">检测时间</div><div class="v mono">2026-12-31T01:16:30+08:00</div></div><div class="meta-item"><div class="k">检测耗时</div><div class="v mono">497 ms</div></div><div class="meta-item"><div class="k">API Key</div><div class="v mono">sk-…only</div></div></section>
+  <section class="meta-grid" aria-label="检测信息"><div class="meta-item"><div class="k">站点 / 备注</div><div class="v">内置模拟接口 · 正常演示</div></div><div class="meta-item"><div class="k">模型</div><div class="v mono">demo-gpt-4o</div></div><div class="meta-item"><div class="k">分组</div><div class="v">未提供</div></div><div class="meta-item"><div class="k">价格 / 倍率</div><div class="v">未提供</div></div><div class="meta-item"><div class="k">接口 Base URL</div><div class="v mono">http://127.0.0.1:3480/v1</div></div><div class="meta-item"><div class="k">检测时间</div><div class="v mono">2027-01-01T14:52:49+08:00</div></div><div class="meta-item"><div class="k">检测耗时</div><div class="v mono">601 ms</div></div><div class="meta-item"><div class="k">API Key</div><div class="v mono">sk-…only</div></div></section>
 
   <section class="block" id="checks">
     <div class="section-head">
       <h2>检查清单</h2>
       <span class="section-lede">「确定性」= 直接观测到的协议/账目事实；「启发式」= 可能有其他解释的信号。</span>
     </div>
-    <div class="checks"><article class="check st-pass" id="check-basic_chat"><div class="check-head"><span class="tag">协议与连通</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>基础对话（非流式）</h3><p class="summary">HTTP 200，耗时 354 ms，回复：&#x27;pong&#x27;</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>只要求模型回一个词 pong；收到非空回复，说明基础对话链路可用。</p></div></details></article><article class="check st-pass" id="check-stream_chat"><div class="check-head"><span class="tag">协议与连通</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>流式对话（SSE）</h3><p class="summary">收到 SSE 分片，回复：&#x27;1 2 3 4 5&#x27;；总耗时 93 ms，首字约 15 ms。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>以 stream=true 发起并按 SSE 解析；解析到 delta.content 才算通过。</p></div></details></article><article class="check st-pass" id="check-instruction_echo"><div class="check-head"><span class="tag">指令遵循</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>用户指令复述（对照组）</h3><p class="summary">模型原样复述了 12 位 nonce（59713b782ead）。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>这是对照组：只验证用户消息里的指令能否被遵循，不涉及模型身份。</p></div></details></article><article class="check st-pass" id="check-system_prompt"><div class="check-head"><span class="tag">指令遵循</span><span class="tag">证据强度：启发式</span><span class="badge">通过</span></div><h3>system prompt 保真</h3><p class="summary">system 消息里的验证码原样出现在回复中（97cb6ede1dfe）。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>说明本次请求里 system 消息到达了模型并被遵循。</p><p><span class="lbl">局限</span>通过只代表这一次没看到问题；它不能证明中转站从未改写 system prompt，也不是模型身份鉴定。</p></div></details></article><article class="check st-pass" id="check-tool_call"><div class="check-head"><span class="tag">协议与连通</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>工具调用与参数回传</h3><p class="summary">工具 report_nonce_e19d 被调用，nonce 与 note 原样回传。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>模型按指令调用了工具，nonce 与 note 均原样回传。</p><p><span class="lbl">局限</span>工具调用的参数由模型生成；这里只校验它是否按指令回传了随机 nonce 和指定字段。</p></div></details></article><article class="check st-pass" id="check-usage_reported"><div class="check-head"><span class="tag">计费口径</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>usage 字段与账目自洽</h3><p class="summary">返回 usage：prompt=24，completion=2，total=26。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>检查字段存在、total 等于 prompt + completion，且非空回复的 completion_tokens 大于 0。</p></div></details></article><article class="check st-pass" id="check-token_accounting"><div class="check-head"><span class="tag">计费口径</span><span class="tag">证据强度：启发式</span><span class="badge">通过</span></div><h3>输入 token 粗核（对照本地估算）</h3><p class="summary">prompt_tokens=485，落在本地粗估范围 [166, 776] 内（内容约 474）。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>本地用 o200k_base 数出消息内容约 474 tokens，加上聊天模板粗估约 485；暂定合理区间 [166, 776]。不同模型的 tokenizer 不同（尤其非 OpenAI 模型），这里只做量级核对。</p><p><span class="lbl">局限</span>启发式：通过只表示本次没有看到明显偏离。</p></div></details></article><article class="check st-pass" id="check-token_stability"><div class="check-head"><span class="tag">计费口径</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>重复请求的 prompt_tokens 稳定性</h3><p class="summary">同一请求重复 3 次，prompt_tokens 都是 24。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>输入内容完全相同；重复请求的 prompt_tokens 保持一致。</p><p><span class="lbl">局限</span>通过只代表本次短时间内一致；隔一段时间再测一次，才能看到基线漂移。</p></div></details></article><article class="check st-info" id="check-latency"><div class="check-head"><span class="tag">参考数据</span><span class="tag">证据强度：记录</span><span class="badge">仅记录</span></div><h3>基础调用耗时（仅记录）</h3><p class="summary">首次基础调用 354 ms；同请求共 4 次的中位耗时 3 ms。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>仅记录本次观测的耗时。网络、排队、负载都会影响它。</p><p><span class="lbl">局限</span>不能单独作为“降级”的依据；只有隔天/高低峰长期对比时才有参考价值。</p></div></details></article></div>
+    <div class="checks"><article class="check st-pass" id="check-basic_chat"><div class="check-head"><span class="tag">协议与连通</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>基础对话（非流式）</h3><p class="summary">HTTP 200，耗时 456 ms，回复：&#x27;pong&#x27;</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>只要求模型回一个词 pong；收到非空回复，说明基础对话链路可用。</p></div></details></article><article class="check st-pass" id="check-stream_chat"><div class="check-head"><span class="tag">协议与连通</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>流式对话（SSE）</h3><p class="summary">收到 SSE 分片，回复：&#x27;1 2 3 4 5&#x27;；总耗时 91 ms，首字约 15 ms。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>以 stream=true 发起并按 SSE 解析；解析到 delta.content 才算通过。</p></div></details></article><article class="check st-pass" id="check-instruction_echo"><div class="check-head"><span class="tag">指令遵循</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>用户指令复述（对照组）</h3><p class="summary">模型原样复述了 12 位 nonce（b599db32d097）。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>这是对照组：只验证用户消息里的指令能否被遵循，不涉及模型身份。</p></div></details></article><article class="check st-pass" id="check-system_prompt"><div class="check-head"><span class="tag">指令遵循</span><span class="tag">证据强度：启发式</span><span class="badge">通过</span></div><h3>system prompt 保真</h3><p class="summary">system 消息里的验证码原样出现在回复中（0010fb340a5b）。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>说明本次请求里 system 消息到达了模型并被遵循。</p><p><span class="lbl">局限</span>通过只代表这一次没看到问题；它不能证明中转站从未改写 system prompt，也不是模型身份鉴定。</p></div></details></article><article class="check st-pass" id="check-tool_call"><div class="check-head"><span class="tag">协议与连通</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>工具调用与参数回传</h3><p class="summary">工具 report_nonce_ae68 被调用，nonce 与 note 原样回传。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>模型按指令调用了工具，nonce 与 note 均原样回传。</p><p><span class="lbl">局限</span>工具调用的参数由模型生成；这里只校验它是否按指令回传了随机 nonce 和指定字段。</p></div></details></article><article class="check st-pass" id="check-usage_reported"><div class="check-head"><span class="tag">计费口径</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>usage 字段与账目自洽</h3><p class="summary">返回 usage：prompt=24，completion=2，total=26。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>检查字段存在、total 等于 prompt + completion，且非空回复的 completion_tokens 大于 0。</p></div></details></article><article class="check st-pass" id="check-token_accounting"><div class="check-head"><span class="tag">计费口径</span><span class="tag">证据强度：启发式</span><span class="badge">通过</span></div><h3>输入 token 粗核（对照本地估算）</h3><p class="summary">prompt_tokens=481，落在本地粗估范围 [164, 770] 内（内容约 470）。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>本地用 o200k_base 数出消息内容约 470 tokens，加上聊天模板粗估约 481；暂定合理区间 [164, 770]。不同模型的 tokenizer 不同（尤其非 OpenAI 模型），这里只做量级核对。</p><p><span class="lbl">局限</span>启发式：通过只表示本次没有看到明显偏离。</p></div></details></article><article class="check st-pass" id="check-token_stability"><div class="check-head"><span class="tag">计费口径</span><span class="tag">证据强度：确定性</span><span class="badge">通过</span></div><h3>重复请求的 prompt_tokens 稳定性</h3><p class="summary">同一请求重复 3 次，prompt_tokens 都是 24。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>输入内容完全相同；重复请求的 prompt_tokens 保持一致。</p><p><span class="lbl">局限</span>通过只代表本次短时间内一致；隔一段时间再测一次，才能看到基线漂移。</p></div></details></article><article class="check st-info" id="check-latency"><div class="check-head"><span class="tag">参考数据</span><span class="tag">证据强度：记录</span><span class="badge">仅记录</span></div><h3>基础调用耗时（仅记录）</h3><p class="summary">首次基础调用 456 ms；同请求共 4 次的中位耗时 2 ms。</p><details class="why"><summary>判定依据与局限</summary><div class="why-body"><p><span class="lbl">依据</span>仅记录本次观测的耗时。网络、排队、负载都会影响它。</p><p><span class="lbl">局限</span>不能单独作为“降级”的依据；只有隔天/高低峰长期对比时才有参考价值。</p></div></details></article></div>
   </section>
 
   
@@ -157,7 +157,7 @@ pre{margin:0;background:#0f1e1b;color:#dbe9e4;border-radius:9px;padding:12px 14p
         <button type="button" class="btn" onclick="window.print()">打印 / 存为 PDF</button>
       </div>
     </div>
-    <details class="raw" id="raw-s01"><summary><span class="tri"></span><span class="raw-id">s01</span><span class="raw-label">基础对话（非流式）</span><span class="raw-meta">HTTP 200 · 354 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
+    <details class="raw" id="raw-s01"><summary><span class="tri"></span><span class="raw-id">s01</span><span class="raw-label">基础对话（非流式）</span><span class="raw-meta">HTTP 200 · 456 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
   &quot;model&quot;: &quot;demo-gpt-4o&quot;,
   &quot;messages&quot;: [
     {
@@ -171,10 +171,10 @@ pre{margin:0;background:#0f1e1b;color:#dbe9e4;border-radius:9px;padding:12px 14p
   ]
 }</pre></div><div><h4>Response · 响应头</h4><pre>{
   &quot;content-type&quot;: &quot;application/json; charset=utf-8&quot;,
-  &quot;x-request-id&quot;: &quot;demo-a4d5c563&quot;,
+  &quot;x-request-id&quot;: &quot;demo-4ef871f9&quot;,
   &quot;server&quot;: &quot;DemoOpenAI/0.1 Python/3.12.14&quot;,
-  &quot;date&quot;: &quot;Wed, 30 Dec 2026 17:16:30 GMT&quot;
-}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-8d1ab3d9&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 24, &quot;completion_tokens&quot;: 2, &quot;total_tokens&quot;: 26}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;pong&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s02"><summary><span class="tri"></span><span class="raw-id">s02</span><span class="raw-label">流式对话（SSE）</span><span class="raw-meta">HTTP 200 · 93 ms · 首字 15 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
+  &quot;date&quot;: &quot;Fri, 01 Jan 2027 06:52:49 GMT&quot;
+}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-dcc719c9&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 24, &quot;completion_tokens&quot;: 2, &quot;total_tokens&quot;: 26}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;pong&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s02"><summary><span class="tri"></span><span class="raw-id">s02</span><span class="raw-label">流式对话（SSE）</span><span class="raw-meta">HTTP 200 · 91 ms · 首字 15 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
   &quot;model&quot;: &quot;demo-gpt-4o&quot;,
   &quot;messages&quot;: [
     {
@@ -185,44 +185,44 @@ pre{margin:0;background:#0f1e1b;color:#dbe9e4;border-radius:9px;padding:12px 14p
   &quot;stream&quot;: true
 }</pre></div><div><h4>Response · 响应头</h4><pre>{
   &quot;content-type&quot;: &quot;text/event-stream; charset=utf-8&quot;,
-  &quot;x-request-id&quot;: &quot;demo-71639b95&quot;,
+  &quot;x-request-id&quot;: &quot;demo-de72df5f&quot;,
   &quot;server&quot;: &quot;DemoOpenAI/0.1 Python/3.12.14&quot;,
-  &quot;date&quot;: &quot;Wed, 30 Dec 2026 17:16:30 GMT&quot;
-}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>data: {&quot;id&quot;: &quot;chatcmpl-demo-b5c31cd3&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;role&quot;: &quot;assistant&quot;}, &quot;finish_reason&quot;: null}]}
+  &quot;date&quot;: &quot;Fri, 01 Jan 2027 06:52:49 GMT&quot;
+}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>data: {&quot;id&quot;: &quot;chatcmpl-demo-f89044bd&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;role&quot;: &quot;assistant&quot;}, &quot;finish_reason&quot;: null}]}
 
-data: {&quot;id&quot;: &quot;chatcmpl-demo-b5c31cd3&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;content&quot;: &quot;1 &quot;}, &quot;finish_reason&quot;: null}]}
+data: {&quot;id&quot;: &quot;chatcmpl-demo-f89044bd&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;content&quot;: &quot;1 &quot;}, &quot;finish_reason&quot;: null}]}
 
-data: {&quot;id&quot;: &quot;chatcmpl-demo-b5c31cd3&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;content&quot;: &quot;2 &quot;}, &quot;finish_reason&quot;: null}]}
+data: {&quot;id&quot;: &quot;chatcmpl-demo-f89044bd&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;content&quot;: &quot;2 &quot;}, &quot;finish_reason&quot;: null}]}
 
-data: {&quot;id&quot;: &quot;chatcmpl-demo-b5c31cd3&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;content&quot;: &quot;3 &quot;}, &quot;finish_reason&quot;: null}]}
+data: {&quot;id&quot;: &quot;chatcmpl-demo-f89044bd&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;content&quot;: &quot;3 &quot;}, &quot;finish_reason&quot;: null}]}
 
-data: {&quot;id&quot;: &quot;chatcmpl-demo-b5c31cd3&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;content&quot;: &quot;4 &quot;}, &quot;finish_reason&quot;: null}]}
+data: {&quot;id&quot;: &quot;chatcmpl-demo-f89044bd&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;content&quot;: &quot;4 &quot;}, &quot;finish_reason&quot;: null}]}
 
-data: {&quot;id&quot;: &quot;chatcmpl-demo-b5c31cd3&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;content&quot;: &quot;5&quot;}, &quot;finish_reason&quot;: null}]}
+data: {&quot;id&quot;: &quot;chatcmpl-demo-f89044bd&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {&quot;content&quot;: &quot;5&quot;}, &quot;finish_reason&quot;: null}]}
 
-data: {&quot;id&quot;: &quot;chatcmpl-demo-b5c31cd3&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {}, &quot;finish_reason&quot;: &quot;stop&quot;}], &quot;usage&quot;: {&quot;prompt_tokens&quot;: 19, &quot;completion_tokens&quot;: 10, &quot;total_tokens&quot;: 29}}
+data: {&quot;id&quot;: &quot;chatcmpl-demo-f89044bd&quot;, &quot;object&quot;: &quot;chat.completion.chunk&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;delta&quot;: {}, &quot;finish_reason&quot;: &quot;stop&quot;}], &quot;usage&quot;: {&quot;prompt_tokens&quot;: 19, &quot;completion_tokens&quot;: 10, &quot;total_tokens&quot;: 29}}
 
 data: [DONE]
 
-</pre></div></div></div></details><details class="raw" id="raw-s03"><summary><span class="tri"></span><span class="raw-id">s03</span><span class="raw-label">用户指令复述（对照组）</span><span class="raw-meta">HTTP 200 · 3 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
+</pre></div></div></div></details><details class="raw" id="raw-s03"><summary><span class="tri"></span><span class="raw-id">s03</span><span class="raw-label">用户指令复述（对照组）</span><span class="raw-meta">HTTP 200 · 2 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
   &quot;model&quot;: &quot;demo-gpt-4o&quot;,
   &quot;messages&quot;: [
     {
       &quot;role&quot;: &quot;user&quot;,
-      &quot;content&quot;: &quot;Reply with exactly this string and nothing else: 59713b782ead&quot;
+      &quot;content&quot;: &quot;Reply with exactly this string and nothing else: b599db32d097&quot;
     }
   ]
 }</pre></div><div><h4>Response · 响应头</h4><pre>{
   &quot;content-type&quot;: &quot;application/json; charset=utf-8&quot;,
-  &quot;x-request-id&quot;: &quot;demo-0fe6e105&quot;,
+  &quot;x-request-id&quot;: &quot;demo-3e083c27&quot;,
   &quot;server&quot;: &quot;DemoOpenAI/0.1 Python/3.12.14&quot;,
-  &quot;date&quot;: &quot;Wed, 30 Dec 2026 17:16:30 GMT&quot;
-}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-ffa713a2&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 22, &quot;completion_tokens&quot;: 6, &quot;total_tokens&quot;: 28}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;59713b782ead&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s04"><summary><span class="tri"></span><span class="raw-id">s04</span><span class="raw-label">system prompt 保真</span><span class="raw-meta">HTTP 200 · 2 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
+  &quot;date&quot;: &quot;Fri, 01 Jan 2027 06:52:49 GMT&quot;
+}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-8e977390&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 22, &quot;completion_tokens&quot;: 7, &quot;total_tokens&quot;: 29}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;b599db32d097&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s04"><summary><span class="tri"></span><span class="raw-id">s04</span><span class="raw-label">system prompt 保真</span><span class="raw-meta">HTTP 200 · 1 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
   &quot;model&quot;: &quot;demo-gpt-4o&quot;,
   &quot;messages&quot;: [
     {
       &quot;role&quot;: &quot;system&quot;,
-      &quot;content&quot;: &quot;Verification code: 97cb6ede1dfe. When the user asks what the verification code is, reply with exactly that code and nothing else.&quot;
+      &quot;content&quot;: &quot;Verification code: 0010fb340a5b. When the user asks what the verification code is, reply with exactly that code and nothing else.&quot;
     },
     {
       &quot;role&quot;: &quot;user&quot;,
@@ -231,22 +231,22 @@ data: [DONE]
   ]
 }</pre></div><div><h4>Response · 响应头</h4><pre>{
   &quot;content-type&quot;: &quot;application/json; charset=utf-8&quot;,
-  &quot;x-request-id&quot;: &quot;demo-b934983c&quot;,
+  &quot;x-request-id&quot;: &quot;demo-ccd06082&quot;,
   &quot;server&quot;: &quot;DemoOpenAI/0.1 Python/3.12.14&quot;,
-  &quot;date&quot;: &quot;Wed, 30 Dec 2026 17:16:30 GMT&quot;
-}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-15a136a7&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 48, &quot;completion_tokens&quot;: 8, &quot;total_tokens&quot;: 56}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;97cb6ede1dfe&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s05"><summary><span class="tri"></span><span class="raw-id">s05</span><span class="raw-label">工具调用（自动）</span><span class="raw-meta">HTTP 200 · 4 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
+  &quot;date&quot;: &quot;Fri, 01 Jan 2027 06:52:49 GMT&quot;
+}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-4304c328&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 48, &quot;completion_tokens&quot;: 8, &quot;total_tokens&quot;: 56}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;0010fb340a5b&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s05"><summary><span class="tri"></span><span class="raw-id">s05</span><span class="raw-label">工具调用（自动）</span><span class="raw-meta">HTTP 200 · 1 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
   &quot;model&quot;: &quot;demo-gpt-4o&quot;,
   &quot;messages&quot;: [
     {
       &quot;role&quot;: &quot;user&quot;,
-      &quot;content&quot;: &quot;Call the tool \&quot;report_nonce_e19d\&quot; with nonce=\&quot;ef46cd796438\&quot; and note=\&quot;ok\&quot;. Use the tool; do not reply with text.&quot;
+      &quot;content&quot;: &quot;Call the tool \&quot;report_nonce_ae68\&quot; with nonce=\&quot;5f9a08f1a32e\&quot; and note=\&quot;ok\&quot;. Use the tool; do not reply with text.&quot;
     }
   ],
   &quot;tools&quot;: [
     {
       &quot;type&quot;: &quot;function&quot;,
       &quot;function&quot;: {
-        &quot;name&quot;: &quot;report_nonce_e19d&quot;,
+        &quot;name&quot;: &quot;report_nonce_ae68&quot;,
         &quot;description&quot;: &quot;Report a nonce value back to the test harness.&quot;,
         &quot;parameters&quot;: {
           &quot;type&quot;: &quot;object&quot;,
@@ -271,10 +271,10 @@ data: [DONE]
   ]
 }</pre></div><div><h4>Response · 响应头</h4><pre>{
   &quot;content-type&quot;: &quot;application/json; charset=utf-8&quot;,
-  &quot;x-request-id&quot;: &quot;demo-65c89763&quot;,
+  &quot;x-request-id&quot;: &quot;demo-6f77f04e&quot;,
   &quot;server&quot;: &quot;DemoOpenAI/0.1 Python/3.12.14&quot;,
-  &quot;date&quot;: &quot;Wed, 30 Dec 2026 17:16:30 GMT&quot;
-}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-5275d131&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 41, &quot;completion_tokens&quot;: 17, &quot;total_tokens&quot;: 58}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: null, &quot;tool_calls&quot;: [{&quot;id&quot;: &quot;call_demo_37e62c&quot;, &quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: &quot;report_nonce_e19d&quot;, &quot;arguments&quot;: &quot;{\&quot;nonce\&quot;: \&quot;ef46cd796438\&quot;, \&quot;note\&quot;: \&quot;ok\&quot;}&quot;}}]}, &quot;finish_reason&quot;: &quot;tool_calls&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s06"><summary><span class="tri"></span><span class="raw-id">s06</span><span class="raw-label">输入 token 粗核</span><span class="raw-meta">HTTP 200 · 3 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
+  &quot;date&quot;: &quot;Fri, 01 Jan 2027 06:52:49 GMT&quot;
+}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-b0981d01&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 46, &quot;completion_tokens&quot;: 22, &quot;total_tokens&quot;: 68}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: null, &quot;tool_calls&quot;: [{&quot;id&quot;: &quot;call_demo_4baa7a&quot;, &quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: &quot;report_nonce_ae68&quot;, &quot;arguments&quot;: &quot;{\&quot;nonce\&quot;: \&quot;5f9a08f1a32e\&quot;, \&quot;note\&quot;: \&quot;ok\&quot;}&quot;}}]}, &quot;finish_reason&quot;: &quot;tool_calls&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s06"><summary><span class="tri"></span><span class="raw-id">s06</span><span class="raw-label">输入 token 粗核</span><span class="raw-meta">HTTP 200 · 21 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
   &quot;model&quot;: &quot;demo-gpt-4o&quot;,
   &quot;messages&quot;: [
     {
@@ -283,15 +283,15 @@ data: [DONE]
     },
     {
       &quot;role&quot;: &quot;user&quot;,
-      &quot;content&quot;: &quot;Reply with the single word: OK. Do not repeat the reference data. Reference data: 076ba941 821ebbd0 a89d35ab 8293b0e9 f9399871 54cbb5a7 f2219df0 64a05703 d42b5d7b 6557e57d 622f22a6 dd521f2e 7092f5df 0e63d941 3c6fc7fb ec30c952 a59c99ce 9f0c7f85 1f6f41f7 3fe22a3e 149f9ab5 b726b8dc 4013ecce e2c25b3a e48bb49c ec041e19 117594cc e6941226 c23bf9f5 7bb1d2df 4876d25c f0e0799b 6cccfeaf c1d49894 72b5cb11 9e3bdd09 71f1d868 bb87e2e0 3c798a6c b8837b16 e1249286 026fd24f 92c24e55 ff67f9c0 9ff1f609 af59d1e1 5364b6c1 1df70624 ef7af7fe efa9623d b51857ca 9631eedb b2ac70ae 26a3aca9 f94307ad 08293a7f 4a1f424a ad660c50 5527e7f0 352342e8 ed48d6ef 641c6370 c4ef7be7 e13a982f 2b0950bf fb9ef971 d5228ec3 09868970 1f64f949 fb95719c 5fc2ba78 0db3682c ee1c00a7 9e5b1fd4 41bcf829 d2a064ad 7bf7123c 1b6cc752 2af4ef68 b9c35f29&quot;
+      &quot;content&quot;: &quot;Reply with the single word: OK. Do not repeat the reference data. Reference data: 5cee673e b97ffde3 5765c5f7 ea8b5b79 2c6c807b e9ffbd7a dc43bdf0 46477d0e 9e22ba42 451b939a f2dcc4d1 f2581f2d 091d4f8e e608ec12 fb764ddd 308b99b4 b186cb6d 4de3e625 e4ac40be 976135a0 cbbf6a6f 649bf94a 897212e1 bababacd 3df9fc69 4197d126 611a15de 4c3f436c bfe7a634 0031d155 f59f8449 767aac0f 521e0b0e 6fd5f8b4 e633f6bd aae75f3e e137040b 45d3fd91 69a0cce1 710dfa76 d0d5dde6 33119d2f 64d57484 5e172331 95211d90 69f9655f b56e5957 99bdae30 aee3a674 ec560691 6ce1a33e afa58a63 6b9d6c22 118113d1 40a69e9c c09b1829 15208ad2 0ad61bd7 2b668fd7 39932dea 5d3e7cc8 9832aaa8 b02fdd90 8cb3b43b d77a8d25 24a4349c a89fcaac f91fa007 24a2fb13 ea854e34 a22bd770 573a69e0 36df2357 8cc96df0 993a9ed3 8c323a45 5682bc29 3a523a18 9fdb995e 10ec60d6&quot;
     }
   ]
 }</pre></div><div><h4>Response · 响应头</h4><pre>{
   &quot;content-type&quot;: &quot;application/json; charset=utf-8&quot;,
-  &quot;x-request-id&quot;: &quot;demo-23996956&quot;,
+  &quot;x-request-id&quot;: &quot;demo-2c415cc7&quot;,
   &quot;server&quot;: &quot;DemoOpenAI/0.1 Python/3.12.14&quot;,
-  &quot;date&quot;: &quot;Wed, 30 Dec 2026 17:16:30 GMT&quot;
-}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-1f12c663&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 485, &quot;completion_tokens&quot;: 2, &quot;total_tokens&quot;: 487}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;OK&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s07"><summary><span class="tri"></span><span class="raw-id">s07</span><span class="raw-label">重复请求 1/3（同一条 prompt）</span><span class="raw-meta">HTTP 200 · 3 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
+  &quot;date&quot;: &quot;Fri, 01 Jan 2027 06:52:49 GMT&quot;
+}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-5bf524e6&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 481, &quot;completion_tokens&quot;: 2, &quot;total_tokens&quot;: 483}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;OK&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s07"><summary><span class="tri"></span><span class="raw-id">s07</span><span class="raw-label">重复请求 1/3（同一条 prompt）</span><span class="raw-meta">HTTP 200 · 2 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
   &quot;model&quot;: &quot;demo-gpt-4o&quot;,
   &quot;messages&quot;: [
     {
@@ -305,10 +305,10 @@ data: [DONE]
   ]
 }</pre></div><div><h4>Response · 响应头</h4><pre>{
   &quot;content-type&quot;: &quot;application/json; charset=utf-8&quot;,
-  &quot;x-request-id&quot;: &quot;demo-78f3e4d7&quot;,
+  &quot;x-request-id&quot;: &quot;demo-01170409&quot;,
   &quot;server&quot;: &quot;DemoOpenAI/0.1 Python/3.12.14&quot;,
-  &quot;date&quot;: &quot;Wed, 30 Dec 2026 17:16:30 GMT&quot;
-}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-9cd5287d&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 24, &quot;completion_tokens&quot;: 2, &quot;total_tokens&quot;: 26}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;pong&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s08"><summary><span class="tri"></span><span class="raw-id">s08</span><span class="raw-label">重复请求 2/3（同一条 prompt）</span><span class="raw-meta">HTTP 200 · 3 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
+  &quot;date&quot;: &quot;Fri, 01 Jan 2027 06:52:49 GMT&quot;
+}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-93eb672e&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 24, &quot;completion_tokens&quot;: 2, &quot;total_tokens&quot;: 26}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;pong&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s08"><summary><span class="tri"></span><span class="raw-id">s08</span><span class="raw-label">重复请求 2/3（同一条 prompt）</span><span class="raw-meta">HTTP 200 · 2 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
   &quot;model&quot;: &quot;demo-gpt-4o&quot;,
   &quot;messages&quot;: [
     {
@@ -322,10 +322,10 @@ data: [DONE]
   ]
 }</pre></div><div><h4>Response · 响应头</h4><pre>{
   &quot;content-type&quot;: &quot;application/json; charset=utf-8&quot;,
-  &quot;x-request-id&quot;: &quot;demo-72a69a8d&quot;,
+  &quot;x-request-id&quot;: &quot;demo-50e9faba&quot;,
   &quot;server&quot;: &quot;DemoOpenAI/0.1 Python/3.12.14&quot;,
-  &quot;date&quot;: &quot;Wed, 30 Dec 2026 17:16:30 GMT&quot;
-}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-f1d95f70&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 24, &quot;completion_tokens&quot;: 2, &quot;total_tokens&quot;: 26}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;pong&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s09"><summary><span class="tri"></span><span class="raw-id">s09</span><span class="raw-label">重复请求 3/3（同一条 prompt）</span><span class="raw-meta">HTTP 200 · 2 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
+  &quot;date&quot;: &quot;Fri, 01 Jan 2027 06:52:49 GMT&quot;
+}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-c8b20bc4&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 24, &quot;completion_tokens&quot;: 2, &quot;total_tokens&quot;: 26}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;pong&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details><details class="raw" id="raw-s09"><summary><span class="tri"></span><span class="raw-id">s09</span><span class="raw-label">重复请求 3/3（同一条 prompt）</span><span class="raw-meta">HTTP 200 · 2 ms</span></summary><div class="raw-body"><div class="raw-cols"><div><h4>Request（敏感字段不入报告）</h4><pre>{
   &quot;model&quot;: &quot;demo-gpt-4o&quot;,
   &quot;messages&quot;: [
     {
@@ -339,10 +339,10 @@ data: [DONE]
   ]
 }</pre></div><div><h4>Response · 响应头</h4><pre>{
   &quot;content-type&quot;: &quot;application/json; charset=utf-8&quot;,
-  &quot;x-request-id&quot;: &quot;demo-fd65f2dd&quot;,
+  &quot;x-request-id&quot;: &quot;demo-4576d214&quot;,
   &quot;server&quot;: &quot;DemoOpenAI/0.1 Python/3.12.14&quot;,
-  &quot;date&quot;: &quot;Wed, 30 Dec 2026 17:16:30 GMT&quot;
-}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-76c8324c&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798650990, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 24, &quot;completion_tokens&quot;: 2, &quot;total_tokens&quot;: 26}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;pong&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details>
+  &quot;date&quot;: &quot;Fri, 01 Jan 2027 06:52:49 GMT&quot;
+}</pre><h4 style="margin-top:10px">Response · 原始响应体</h4><pre>{&quot;id&quot;: &quot;chatcmpl-demo-d615de4d&quot;, &quot;object&quot;: &quot;chat.completion&quot;, &quot;created&quot;: 1798786369, &quot;model&quot;: &quot;demo-gpt-4o&quot;, &quot;usage&quot;: {&quot;prompt_tokens&quot;: 24, &quot;completion_tokens&quot;: 2, &quot;total_tokens&quot;: 26}, &quot;choices&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;pong&quot;}, &quot;finish_reason&quot;: &quot;stop&quot;}]}</pre></div></div></div></details>
   </section>
 
   <section class="block">
@@ -359,7 +359,7 @@ data: [DONE]
   </section>
 
   <footer class="footer">
-    <span>api-drift-check v0.1.0 · 报告 ID <span class="mono">adc-20261231-011630-6efd</span> · 生成于 2026-12-31T01:16:30+08:00</span>
+    <span>api-drift-check v0.2.0 · 报告 ID <span class="mono">adc-20270101-145249-45fc</span> · 生成于 2027-01-01T14:52:49+08:00</span>
     <span>只给证据，不排名；不接推广，不收钱改结论。</span>
   </footer>
 </main>

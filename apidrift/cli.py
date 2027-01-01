@@ -1,4 +1,4 @@
-"""Command line interface for api-drift-check v0.1."""
+"""Command line interface for api-drift-check v0.2."""
 
 from __future__ import annotations
 
@@ -24,9 +24,21 @@ from .utils import STATUS_LABELS, host_of, make_report_id, mask_key, now_iso, sl
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
+def default_output_dir() -> Path:
+    """Where reports go when --out is not given.
+
+    A frozen one-file build may sit in a read-only or temporary location, so
+    write next to the EXE the user actually ran. Running from source keeps the
+    traditional project-level reports/ directory.
+    """
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent / "reports"
+    return PROJECT_ROOT / "reports"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="check.py",
+        prog="api-drift-check",
         description="给 OpenAI 兼容 API 做一份本地、可复现的体检报告。不证明模型身份，只给证据。",
     )
     parser.add_argument("--base-url", help="OpenAI 兼容接口的 Base URL，例如 https://xxx/v1")
@@ -38,7 +50,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--samples", type=int, default=3, help="重复请求次数，用于 prompt_tokens 稳定性（默认 3）")
     parser.add_argument("--timeout", type=float, default=60.0, help="单次请求超时秒数（默认 60）")
     parser.add_argument("--encoding", default=DEFAULT_ENCODING, help="本地 token 估算用的 tiktoken 编码（默认 o200k_base）")
-    parser.add_argument("--out", default="", help="报告输出目录（默认是项目下的 reports/）")
+    parser.add_argument(
+        "--out",
+        default="",
+        help="报告输出目录（默认：EXE 同目录的 reports/；源码运行时是项目下的 reports/）",
+    )
     parser.add_argument("--baseline", default="", help="指定一份旧报告 JSON 作为对比基线")
     parser.add_argument("--no-compare", action="store_true", help="不和之前的报告做对比")
     parser.add_argument("--open", dest="open_browser", action="store_true", help="生成后用默认浏览器打开 HTML 报告")
@@ -214,6 +230,78 @@ def _write_and_print(report: dict[str, Any], out_dir: Path, open_browser: bool) 
     return html_path, json_path
 
 
+def _menu_run(argv: list[str]) -> int:
+    """Run one menu choice without letting argparse's SystemExit close the menu."""
+    try:
+        return main(argv)
+    except SystemExit as exc:
+        return exc.code if isinstance(exc.code, int) else 1
+
+
+def _pause() -> bool:
+    try:
+        input("按回车返回菜单（Ctrl+C 退出）...")
+        return True
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return False
+
+
+def interactive_menu() -> int:
+    """Double-click friendly menu used when the program starts without arguments."""
+    print()
+    print("=" * 64)
+    print(f"  {TOOL_NAME} v{__version__}  ·  本地 API 体检")
+    print("  不抓包、不登录后台；只给这次调用的证据，不鉴定模型真假。")
+    print("=" * 64)
+    while True:
+        print()
+        print("[1] 正常演示（不联网、不花钱）")
+        print("[2] 掺假演示（看看异常信号长什么样）")
+        print("[3] 检测真实接口（会产生少量调用费用）")
+        print("[0] 退出")
+        try:
+            choice = input("输入数字后回车: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+
+        if choice == "0":
+            return 0
+        if choice in ("1", "2"):
+            mode = "clean" if choice == "1" else "faulty"
+            code = _menu_run(["--demo", mode, "--open"])
+        elif choice == "3":
+            print()
+            print("真实检测会按你的站点计费，先用便宜的小模型试。")
+            try:
+                base_url = input("接口 Base URL（例如 https://你的站点/v1）: ").strip()
+                if not base_url:
+                    print("Base URL 不能为空。")
+                    continue
+                model = input("模型名（例如 gpt-4o-mini）: ").strip()
+                if not model:
+                    print("模型名不能为空。")
+                    continue
+                samples_raw = input("重复次数（1-20，回车默认 3；越少越省）: ").strip() or "3"
+                if not samples_raw.isdigit() or not 1 <= int(samples_raw) <= 20:
+                    print("重复次数需要是 1 到 20 的整数。")
+                    continue
+            except (EOFError, KeyboardInterrupt):
+                print()
+                return 0
+            code = _menu_run(
+                ["--base-url", base_url, "--model", model, "--samples", samples_raw, "--open"]
+            )
+        else:
+            print("没有这个选项，请输入 0-3。")
+            continue
+
+        print(f"\n本次运行结束（退出码 {code}）。报告已生成，可以把 HTML 报告直接发给别人。")
+        if not _pause():
+            return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     # Keep piped output UTF-8 (Windows otherwise falls back to a legacy code page).
     for stream in (sys.stdout, sys.stderr):
@@ -222,8 +310,11 @@ def main(argv: list[str] | None = None) -> int:
                 stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    if not raw_argv and sys.stdin is not None and sys.stdin.isatty():
+        return interactive_menu()
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(raw_argv)
     if args.samples < 1 or args.samples > 20:
         parser.error("--samples 需要在 1 到 20 之间。")
     if args.timeout <= 0:
@@ -246,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
         model = args.model.strip()
         relay_name = args.name or host_of(base_url)
 
-    out_dir = Path(args.out).expanduser() if args.out else PROJECT_ROOT / "reports"
+    out_dir = Path(args.out).expanduser() if args.out else default_output_dir()
     try:
         out_dir.mkdir(parents=True, exist_ok=True)
     except OSError as exc:

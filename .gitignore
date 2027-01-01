@@ -7,6 +7,5 @@ venv/
 reports/
 dist/
 build/
-*.spec
 .DS_Store
 Thumbs.db

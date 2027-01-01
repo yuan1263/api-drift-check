@@ -2,7 +2,7 @@
 setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
-title api-drift-check v0.1
+title api-drift-check v0.2
 
 set "PY="
 if exist "%~dp0.venv\Scripts\python.exe" set "PY="%~dp0.venv\Scripts\python.exe""
@@ -21,7 +21,7 @@ if defined APIDRIFT_NO_OPEN set "OPEN_FLAG="
 :menu
 echo.
 echo  ============================================================
-echo    api-drift-check v0.1  -  本地 API 体检
+echo    api-drift-check v0.2  -  本地 API 体检
 echo  ============================================================
 echo.
 echo    [1] 看正常演示（模拟一个配合的站点，应无异常）

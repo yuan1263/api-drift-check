@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 from .client import content_to_text
+from .tokens import get_encoding
 
 _ENC: Any = None
 _ENC_LOADED = False
@@ -26,9 +27,7 @@ def _count(text: str) -> int:
     if not _ENC_LOADED:
         _ENC_LOADED = True
         try:
-            import tiktoken  # type: ignore
-
-            _ENC = tiktoken.get_encoding("o200k_base")
+            _ENC = get_encoding("o200k_base")
         except Exception:
             _ENC = None
     if _ENC is not None:
